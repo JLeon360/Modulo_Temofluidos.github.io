@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Operación - Módulo de Bombeo Doble</title>
+    <!-- Tailwind CSS para diseño moderno y limpio -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para iconografía profesional -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Estilos para el scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Efecto de resaltado para válvulas */
+        .highlight-pulse {
+            stroke: #3b82f6 !important;
+            stroke-width: 3px !important;
+            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.6));
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- CABECERA -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 px-6 py-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-50 text-blue-600 rounded-lg border border-blue-100">
+                    <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900">
+                        MÓDULO DE BOMBEO DOBLE — MANUAL OPERATIVO
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Protocolo de Puesta en Marcha y Checklist de Laboratorio</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Indicador de Progreso Global -->
+                <div class="text-right hidden sm:block">
+                    <span class="text-xs text-slate-500 font-medium">Progreso de Verificación</span>
+                    <div class="flex items-center gap-2">
+                        <div class="w-32 bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
+                            <div id="progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                        <span id="progress-percent" class="text-xs font-bold font-mono text-blue-600">0%</span>
+                    </div>
+                </div>
+                <!-- Botón de reinicio rápido -->
+                <button onclick="resetChecklist()" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Reiniciar Checklist">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUMNA IZQUIERDA: DIAGRAMA HIDRÁULICO ESTÁTICO & TABLA (5 COLS) -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- TARJETA DEL DIAGRAMA -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between min-h-[400px]">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+                    <span class="text-xs font-bold text-slate-500 tracking-wider uppercase flex items-center gap-1.5">
+                        <i data-lucide="map" class="w-4 h-4 text-blue-500"></i> Esquema de Conexiones
+                    </span>
+                    <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-600 font-semibold">Tubería 1" SCH 40</span>
+                </div>
+
+                <!-- DIAGRAMA SVG SIMPLIFICADO -->
+                <div class="flex-1 flex items-center justify-center py-2">
+                    <svg viewBox="0 0 800 500" class="w-full h-auto max-h-[360px]">
+                        <!-- TANQUE MÓDULO -->
+                        <g>
+                            <rect x="280" y="360" width="240" height="110" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" />
+                            <rect x="284" y="420" width="232" height="46" rx="2" fill="#bae6fd" opacity="0.8" />
+                            <text x="400" y="410" text-anchor="middle" fill="#64748b" font-size="12" font-family="sans-serif" font-weight="bold">TANQUE MÓDULO</text>
+                        </g>
+
+                        <!-- TUBERÍAS -->
+                        <!-- Succiones -->
+                        <path d="M 280 430 L 180 430 L 180 375" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <path d="M 520 430 L 620 430 L 620 375" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <!-- Descargas -->
+                        <path d="M 180 300 L 180 220 L 400 220" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <path d="M 180 260 L 580 260 L 580 330 L 620 330" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <path d="M 620 300 L 620 220 L 400 220" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <!-- Colector principal -->
+                        <path d="M 400 220 L 400 50" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <path d="M 400 130 L 320 130" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+                        <path d="M 400 80 L 480 80" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round" />
+
+                        <!-- VALVULA 1 -->
+                        <g id="svg-v1" class="transition-all duration-300">
+                            <polygon points="320,240 340,250 320,260" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <polygon points="360,240 340,250 360,260" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <circle cx="340" cy="250" r="3" fill="#0f172a"/>
+                            <text x="340" y="232" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold" font-family="sans-serif">Valvula 1</text>
+                        </g>
+
+                        <!-- VALVULA 2 -->
+                        <g id="svg-v2" class="transition-all duration-300">
+                            <polygon points="240,210 260,220 240,230" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <polygon points="280,210 260,220 280,230" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <circle cx="260" cy="220" r="3" fill="#0f172a"/>
+                            <text x="260" y="202" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold" font-family="sans-serif">Valvula 2</text>
+                        </g>
+
+                        <!-- VALVULA 3 -->
+                        <g id="svg-v3" class="transition-all duration-300">
+                            <polygon points="500,210 520,220 500,230" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <polygon points="540,210 520,220 540,230" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <circle cx="520" cy="220" r="3" fill="#0f172a"/>
+                            <text x="520" y="202" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold" font-family="sans-serif">Valvula 3</text>
+                        </g>
+
+                        <!-- VALVULA ALIVIO / CEBADO -->
+                        <g id="svg-valivio" class="transition-all duration-300">
+                            <polygon points="320,120 340,130 320,140" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <polygon points="360,120 340,130 360,140" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <circle cx="340" cy="130" r="3" fill="#0f172a"/>
+                            <text x="340" y="112" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold" font-family="sans-serif">Alivio / Cebado</text>
+                        </g>
+
+                        <!-- VALVULA 4 -->
+                        <g id="svg-v4" class="transition-all duration-300">
+                            <polygon points="420,70 440,80 420,90" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <polygon points="460,70 440,80 460,90" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>
+                            <circle cx="440" cy="80" r="3" fill="#0f172a"/>
+                            <text x="440" y="62" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold" font-family="sans-serif">Valvula 4</text>
+                        </g>
+
+                        <!-- BOMBA PEDROLLO -->
+                        <g>
+                            <circle cx="180" cy="330" r="28" fill="#f1f5f9" stroke="#f59e0b" stroke-width="4" />
+                            <path d="M 180 302 L 180 358 M 152 330 L 208 330" stroke="#f59e0b" stroke-width="2" />
+                            <text x="180" y="380" text-anchor="middle" fill="#1e293b" font-weight="bold" font-size="11" font-family="sans-serif">Bomba Pedrollo</text>
+                        </g>
+
+                        <!-- BOMBA MEBA -->
+                        <g>
+                            <circle cx="620" cy="330" r="28" fill="#f1f5f9" stroke="#10b981" stroke-width="4" />
+                            <path d="M 620 302 L 620 358 M 592 330 L 648 330" stroke="#10b981" stroke-width="2" />
+                            <text x="620" y="380" text-anchor="middle" fill="#1e293b" font-weight="bold" font-size="11" font-family="sans-serif">Bomba Meba</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- TABLA DE CONFIGURACIÓN DE PLACA -->
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+                    <i data-lucide="table" class="w-4.5 h-4.5 text-blue-500"></i>
+                    <h3 class="font-bold text-sm text-slate-800">Matriz de Configuración del Módulo</h3>
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="p-2 border-r border-slate-200"># Config</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Valv. 1</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Valv. 2</th>
+                                <th class="p-2 border-r border-slate-200 text-center">Valv. 3</th>
+                                <th class="p-2 text-center">Valv. 4</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-center">
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="p-2 border-r border-slate-200 font-bold text-left">1. Bomba 1</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 font-bold text-emerald-600">A</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="p-2 border-r border-slate-200 font-bold text-left">2. Bomba 2</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 font-bold text-rose-600">C</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="p-2 border-r border-slate-200 font-bold text-left text-indigo-600">3. Serie</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-rose-600">C</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 font-bold text-rose-600">C</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="p-2 border-r border-slate-200 font-bold text-left text-teal-600">4. Paralelo</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 border-r border-slate-200 font-bold text-emerald-600">A</td>
+                                <td class="p-2 font-bold text-emerald-600">A</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-2 text-[10px] text-slate-500 font-medium">
+                    * Leyenda de estados: <strong class="text-emerald-600">A = Abierta</strong> / <strong class="text-rose-600">C = Cerrada</strong>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- COLUMNA DERECHA: CHECKLIST INTERACTIVO DE PUESTA EN MARCHA (7 COLS) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
+                    <i data-lucide="check-square" class="w-5 h-5 text-blue-500"></i>
+                    <h2 class="text-base font-bold text-slate-900">Checklist Operativo de Puesta en Marcha</h2>
+                </div>
+
+                <!-- CONTENEDOR DE SECCIONES (FASES) -->
+                <div class="space-y-4">
+                    
+                    <!-- FASE I -->
+                    <div class="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-mono text-[10px]">I</span>
+                            Revisión Eléctrica e Inspección Visual
+                        </h4>
+                        <div class="space-y-2 pl-6">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_1_1" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">1.1 Revisar visualmente que las tuberías de 1" SCH 40 no presenten fisuras o daños mecánicos.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_1_2" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">1.2 Confirmar la total estanqueidad en juntas, uniones y pernos de ambas bombas.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_1_3" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">1.3 Verificar que el cableado eléctrico de alimentación a los motores esté en óptimo estado.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_1_4" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">1.4 Asegurar que el interruptor o térmico de control del tablero se encuentre en OFF.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- FASE II -->
+                    <div class="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-mono text-[10px]">II</span>
+                            Cebado de las Bombas (Evitar Arranque en Seco)
+                        </h4>
+                        <div class="space-y-2 pl-6">
+                            <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('valivio', true)" onmouseleave="highlight('valivio', false)">
+                                <input type="checkbox" id="chk_2_1" onchange="stepChanged('valivio')" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">2.1 Abrir completamente la válvula de <strong>ALIVIO / CEBADO</strong>.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_2_2" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">2.2 Introducir agua limpia por la toma superior hasta purgar el aire y llenar las volutas.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_2_3" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">2.3 Comprobar que las válvulas check en la succión retengan de forma estanca el líquido.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- FASE III -->
+                    <div class="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center font-mono text-[10px]">III</span>
+                            Nivel Mínimo del Tanque Módulo
+                        </h4>
+                        <div class="space-y-2 pl-6">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_3_1" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">3.1 Confirmar que el fondo del Tanque Módulo se encuentre completamente libre de impurezas.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_3_2" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">3.2 Llenar de agua limpia el tanque a una altura de <strong>aproximadamente 30 cm a más</strong> para optimizar la succión.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- FASE IV -->
+                    <div class="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-mono text-[10px]">IV</span>
+                            Alineación y Operación por Configuración
+                        </h4>
+                        <div class="space-y-2 pl-6">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="chk_4_1" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">4.1 Seleccionar el modo de operación deseado (Bomba 1, Bomba 2, Serie o Paralelo).</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('v1', true); highlight('v2', true); highlight('v3', true); highlight('v4', true)" onmouseleave="highlight('v1', false); highlight('v2', false); highlight('v3', false); highlight('v4', false)">
+                                <input type="checkbox" id="chk_4_2" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">4.2 Configurar el estado (Abierta/Cerrada) de las Válvulas 1, 2, 3 y 4 de acuerdo a la matriz técnica.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('valivio', true)" onmouseleave="highlight('valivio', false)">
+                                <input type="checkbox" id="chk_4_3" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">4.3 <strong>Regla crítica:</strong> Proceder al arranque de la bomba correspondiente manteniendo la válvula de Alivio Abierta.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('v4', true); highlight('valivio', true)" onmouseleave="highlight('v4', false); highlight('valivio', false)">
+                                <input type="checkbox" id="chk_4_4" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span class="text-xs text-slate-600 group-hover:text-slate-900 transition">4.4 Cerrar la válvula de Alivio de manera gradual y, en simultáneo, abrir por completo la <strong>Válvula 4</strong>.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- FASE V -->
+                    <div class="border border-slate-200 rounded-lg p-3 hover:border-slate-300 transition">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-mono text-[10px]">V</span>
+                            Transiciones Dinámicas Seguras
+                        </h4>
+                        <p class="text-[10px] text-slate-500 font-medium pl-6 mb-2">
+                            *Nota: No se puede cambiar de Bomba 1 a Bomba 2 de forma lineal, pero sí es factible transitar entre Serie y Paralelo:
+                        </p>
+                        <div class="space-y-3 pl-6">
+                            <div class="bg-indigo-50/50 p-2.5 rounded border border-indigo-100">
+                                <h5 class="text-xs font-bold text-indigo-700 mb-1">De SERIE a PARALELO</h5>
+                                <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('v1', true); highlight('v3', true)" onmouseleave="highlight('v1', false); highlight('v3', false)">
+                                    <input type="checkbox" id="chk_5_1" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-xs text-slate-700 group-hover:text-slate-900 transition">Abrir la <strong>Válvula 1</strong> primero, y luego cerrar la <strong>Válvula 3</strong> justo a continuación.</span>
+                                </label>
+                            </div>
+                            <div class="bg-teal-50/50 p-2.5 rounded border border-teal-100">
+                                <h5 class="text-xs font-bold text-teal-700 mb-1">De PARALELO a SERIE</h5>
+                                <label class="flex items-start gap-3 cursor-pointer group" onmouseenter="highlight('v1', true); highlight('v3', true)" onmouseleave="highlight('v1', false); highlight('v3', false)">
+                                    <input type="checkbox" id="chk_5_2" onchange="stepChanged()" class="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                                    <span class="text-xs text-slate-700 group-hover:text-slate-900 transition">Abrir la <strong>Válvula 3</strong> primero, y luego cerrar la <strong>Válvula 1</strong> justo a continuación.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-6 mt-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-medium">
+            <span>Módulo de Laboratorio de Hidráulica — Doble Bombeo</span>
+            <span class="flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Operación de Válvulas Segura
+            </span>
+        </div>
+    </footer>
+
+    <!-- CODIGO JAVASCRIPT DE INTERACCION -->
+    <script>
+        // Inicializar iconos
+        window.onload = function() {
+            lucide.createIcons();
+            stepChanged();
+        }
+
+        // Resaltar elementos del SVG al interactuar
+        function highlight(elementId, isHighlighted) {
+            const svgGroup = document.getElementById(`svg-${elementId}`);
+            if (!svgGroup) return;
+
+            if (isHighlighted) {
+                // Selecciona todos los polígonos dentro del grupo de la válvula para aplicar el pulso de selección
+                const polygons = svgGroup.querySelectorAll('polygon');
+                polygons.forEach(p => p.classList.add('highlight-pulse'));
+            } else {
+                const polygons = svgGroup.querySelectorAll('polygon');
+                polygons.forEach(p => p.classList.remove('highlight-pulse'));
+            }
+        }
+
+        // Cambiar el color del estado de la válvula en el diagrama al ser verificada
+        function stepChanged(elementId) {
+            // Sincronizar colores en el diagrama cuando se checkean las tareas clave
+            if (elementId === 'valivio') {
+                const isChecked = document.getElementById('chk_2_1').checked;
+                updateValveColor('valivio', isChecked);
+            }
+
+            // Actualizar la barra de progreso general
+            calculateProgress();
+        }
+
+        function updateValveColor(elementId, isOpen) {
+            const group = document.getElementById(`svg-${elementId}`);
+            if (!group) return;
+
+            const polygons = group.querySelectorAll('polygon');
+            polygons.forEach(p => {
+                p.setAttribute('stroke', isOpen ? '#10b981' : '#ef4444');
+            });
+        }
+
+        // Motor de cálculo de avance de checklist
+        function calculateProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            const total = checkboxes.length;
+            let checkedCount = 0;
+
+            checkboxes.forEach(chk => {
+                if (chk.checked) {
+                    checkedCount++;
+                }
+            });
+
+            const percentage = Math.round((checkedCount / total) * 100);
+            
+            // Actualizar interfaz
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-percent').innerText = `${percentage}%`;
+        }
+
+        // Restablecer el checklist de forma limpia
+        function resetChecklist() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(chk => {
+                chk.checked = false;
+            });
+            
+            // Resetear colores de válvulas en el diagrama
+            updateValveColor('valivio', false);
+
+            calculateProgress();
+        }
+    </script>
+</body>
+</html>
